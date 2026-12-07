@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAT Verbal Practice</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--accent:#0f766e;--accent2:#14b8a6;--ok:#1f9d55;--okbg:#e6f6ec;--bad:#d64545;--badbg:#fdecec;--line:#e3e7ef}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+header{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:18px}
+header h1{margin:0;font-size:1.55em}
+header p{margin:4px 0 0;opacity:.9;font-size:.9em}
+.card{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 4px 18px rgba(20,30,60,.07)}
+.hidden{display:none!important}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:1em;font-weight:600;padding:13px 24px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;font-size:1em;padding:12px 14px;border:2px solid var(--line);border-radius:12px;margin:8px 0 16px}
+label.chk{display:flex;gap:10px;align-items:center;margin-bottom:18px;color:var(--muted);font-size:.92em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-weight:600;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.timer{font-variant-numeric:tabular-nums;padding:4px 12px;border-radius:20px;background:var(--line);color:var(--ink)}
+.timer.low{background:var(--badbg);color:var(--bad)}
+.section{display:inline-block;background:color-mix(in srgb,var(--accent) 12%,#fff);color:var(--accent);font-weight:700;font-size:.78em;padding:4px 12px;border-radius:20px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.q{white-space:pre-wrap;font-size:1.05em;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 15px;font-size:1em;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.opt .l{flex:0 0 34px;height:34px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700}
+.opt.ok{border-color:var(--ok);background:var(--okbg)} .opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)} .opt.bad .l{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:.95em}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.nav{display:flex;justify-content:flex-end;margin-top:18px}
+.score{font-size:3.2em;font-weight:800;color:var(--accent);margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0}
+.stat{background:var(--bg);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:1.3em}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev .q{font-size:.92em;margin-bottom:6px}
+.rev small{display:block;color:var(--muted)}
+.tag{font-weight:700} .tag.ok{color:var(--ok)} .tag.bad{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:560px){body{font-size:17px}.card{padding:18px}}
+@media print{.btn,.row{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>GAT Verbal Practice</h1><p>Analogies · Odd word out · Sentence completion · Contextual error · Reading</p></header>
+
+<section id="start" class="card">
+  <h2 style="margin-top:0">Ready to practise?</h2>
+  <p>27 questions · about 60 seconds each. Choose an answer to see if it's right and read the explanation.</p>
+  <label for="name"><b>Your name</b></label>
+  <input id="name" type="text" placeholder="Type your full name" autocomplete="name">
+  <label class="chk"><input id="useTimer" type="checkbox" checked> Use the 60-second timer for each question</label>
+  <button class="btn" id="go">Start</button>
+</section>
+
+<section id="quiz" class="card hidden">
+  <div class="top"><span id="count"></span><span id="timer" class="timer"></span></div>
+  <div class="bar"><div id="prog"></div></div>
+  <span id="section" class="section"></span>
+  <p id="qtext" class="q"></p>
+  <div id="opts" class="opts"></div>
+  <div id="fb" class="fb hidden"></div>
+  <div class="nav"><button class="btn" id="next" disabled>Next ›</button></div>
+</section>
+
+<section id="result" class="card hidden">
+  <h2 style="margin:0" id="rname"></h2>
+  <div class="score" id="rscore"></div>
+  <div class="grid" id="rstats"></div>
+  <div class="row">
+    <button class="btn" id="again">Try again</button>
+    <button class="btn ghost" id="wrongOnly">Practise my mistakes</button>
+    <button class="btn ghost" onclick="window.print()">Print / save as PDF</button>
+  </div>
+  <h3 style="margin-top:26px">Review</h3>
+  <div id="review"></div>
+</section>
+</div>
+
+<script>
+const QUESTIONS = [{"text": "Analogy: Choose the pair of words that has the same relationship as the pair in capitals.\n\nSURGEON : SCALPEL", "options": ["painter : brush", "teacher : school", "pilot : passenger", "chef : restaurant"], "answer": 0, "time": 60, "explain": "A surgeon uses a scalpel as a working tool; a painter uses a brush as a working tool.", "section": "Analogy"}, {"text": "Analogy: Choose the pair of words that has the same relationship as the pair in capitals.\n\nDROUGHT : THIRST", "options": ["rain : cloud", "famine : hunger", "river : bridge", "desert : sand"], "answer": 1, "time": 60, "explain": "A drought causes thirst; a famine causes hunger (cause and effect).", "section": "Analogy"}, {"text": "Analogy: Choose the pair of words that has the same relationship as the pair in capitals.\n\nPETAL : FLOWER", "options": ["leaf : green", "water : glass", "page : book", "wheel : road"], "answer": 2, "time": 60, "explain": "A petal is a part of a flower; a page is a part of a book (part to whole).", "section": "Analogy"}, {"text": "Analogy: Choose the pair of words that has the same relationship as the pair in capitals.\n\nTIMID : COURAGE", "options": ["generous : kindness", "honest : truth", "wealthy : money", "ignorant : knowledge"], "answer": 3, "time": 60, "explain": "A timid person lacks courage; an ignorant person lacks knowledge. The other pairs show having, not lacking.", "section": "Analogy"}, {"text": "Analogy: Choose the pair of words that has the same relationship as the pair in capitals.\n\nHOUR : DAY", "options": ["minute : second", "month : year", "week : weekend", "clock : time"], "answer": 1, "time": 60, "explain": "An hour is a smaller unit within a day; a month is a smaller unit within a year. A is reversed.", "section": "Analogy"}, {"text": "Analogy: Choose the pair of words that has the same relationship as the pair in capitals.\n\nARCHITECT : BLUEPRINT", "options": ["composer : score", "actor : stage", "reader : novel", "judge : courtroom"], "answer": 0, "time": 60, "explain": "An architect creates a blueprint; a composer creates a musical score (creator and creation).", "section": "Analogy"}, {"text": "Odd Word Out: Choose the word that does not belong with the others.", "options": ["Iron", "Copper", "Oxygen", "Silver"], "answer": 2, "time": 60, "explain": "Iron, copper and silver are metals; oxygen is a gas.", "section": "Odd Word Out"}, {"text": "Odd Word Out: Choose the word that does not belong with the others.", "options": ["Whisper", "Shout", "Murmur", "Listen"], "answer": 3, "time": 60, "explain": "Whisper, shout and murmur are ways of speaking; listen is a way of receiving sound.", "section": "Odd Word Out"}, {"text": "Sentence Completion: Choose the word or words that best complete the sentence.\n\nDespite the team's ______ preparation, the project failed because of factors beyond their control.", "options": ["careless", "thorough", "brief", "reluctant"], "answer": 1, "time": 60, "explain": "\"Despite\" signals a contrast with failing, so the preparation was good: thorough.", "section": "Sentence Completion"}, {"text": "Sentence Completion: Choose the word or words that best complete the sentence.\n\nThe new medicine was so ______ that patients felt relief within minutes of taking it.", "options": ["effective", "expensive", "bitter", "rare"], "answer": 0, "time": 60, "explain": "Quick relief is the result of a medicine that works well: effective.", "section": "Sentence Completion"}, {"text": "Sentence Completion: Choose the word or words that best complete the sentence.\n\nThe ancient manuscript was so ______ that researchers handled it with gloves and kept it in a climate-controlled room.", "options": ["common", "durable", "modern", "fragile"], "answer": 3, "time": 60, "explain": "Gloves and climate control are needed because the manuscript is easily damaged: fragile.", "section": "Sentence Completion"}, {"text": "Sentence Completion: Choose the word or words that best complete the sentence.\n\nAlthough the speaker's ideas were ______, her delivery was so ______ that many listeners lost interest.", "options": ["boring ... weak", "clear ... lively", "original ... dull", "strange ... exciting"], "answer": 2, "time": 60, "explain": "\"Although\" needs a contrast: good ideas (original) but a poor delivery (dull) that made listeners lose interest.", "section": "Sentence Completion"}, {"text": "Sentence Completion: Choose the word or words that best complete the sentence.\n\nSaving water is ______ in desert regions, where every drop is valuable.", "options": ["optional", "essential", "impossible", "harmful"], "answer": 1, "time": 60, "explain": "If every drop is valuable, saving water is necessary: essential.", "section": "Sentence Completion"}, {"text": "Contextual Error: Choose the word (in CAPITALS) that is not logical in the context of the sentence.\n\nBecause the road was COVERED with ice, drivers were ADVISED to SPEED up and drive CAREFULLY.", "options": ["COVERED", "ADVISED", "SPEED", "CAREFULLY"], "answer": 2, "time": 60, "explain": "On an icy road drivers are told to slow down, so SPEED is illogical.", "section": "Contextual Error"}, {"text": "Contextual Error: Choose the word (in CAPITALS) that is not logical in the context of the sentence.\n\nThe committee REJECTED the scientist's work because her CAREFUL experiments had clearly PROVED her theory, and it AWARDED her a prize.", "options": ["REJECTED", "CAREFUL", "PROVED", "AWARDED"], "answer": 0, "time": 60, "explain": "The committee gave her a prize for proving her theory, so it would praise or accept her work, not reject it.", "section": "Contextual Error"}, {"text": "Contextual Error: Choose the word (in CAPITALS) that is not logical in the context of the sentence.\n\nRegular exercise STRENGTHENS the heart, so doctors DISCOURAGE patients from doing it to IMPROVE their overall HEALTH.", "options": ["STRENGTHENS", "DISCOURAGE", "IMPROVE", "HEALTH"], "answer": 1, "time": 60, "explain": "Because exercise is good for the heart, doctors would encourage it. DISCOURAGE is illogical.", "section": "Contextual Error"}, {"text": "Contextual Error: Choose the word (in CAPITALS) that is not logical in the context of the sentence.\n\nThe desert receives very LITTLE rain, so the plants there have ADAPTED to store water and SURVIVE long periods of HUMIDITY.", "options": ["LITTLE", "ADAPTED", "SURVIVE", "HUMIDITY"], "answer": 3, "time": 60, "explain": "Plants that store water survive long periods of drought, not humidity.", "section": "Contextual Error"}, {"text": "Contextual Error: Choose the word (in CAPITALS) that is not logical in the context of the sentence.\n\nThe library was so QUIET that students could easily CONCENTRATE, which made it the most DISTRACTING place on campus to STUDY.", "options": ["QUIET", "CONCENTRATE", "DISTRACTING", "STUDY"], "answer": 2, "time": 60, "explain": "A quiet place where students concentrate easily is the least distracting, so DISTRACTING is illogical.", "section": "Contextual Error"}, {"text": "Contextual Error: Choose the word (in CAPITALS) that is not logical in the context of the sentence.\n\nThe students felt ENERGETIC after the long, tiring trip, so they went to bed EARLY to REST and RECOVER.", "options": ["ENERGETIC", "EARLY", "REST", "RECOVER"], "answer": 0, "time": 60, "explain": "After a tiring trip, students needing rest would feel exhausted, not energetic.", "section": "Contextual Error"}, {"text": "Reading Comprehension: Read the passage, then answer the question.\n\nThe date palm has been grown in the Arabian Peninsula for thousands of years. Its fruit, rich in sugars and minerals, could be dried and stored for months, making it a vital food for travelers crossing the desert. Yet the tree offered far more than food. Its trunk was used as timber for roofs, its leaves were woven into mats and baskets, and its fibers were twisted into rope. Even the date pits were not wasted; they were ground and fed to animals. Because almost every part of the tree served a purpose, the date palm became a symbol of generosity and life in the region.\n\nWhich of the following best states the main idea of the passage?", "options": ["Dates were the only food available in the desert.", "The date palm was valuable because nearly every part of it was useful.", "Date palms grow faster than other trees.", "Travelers preferred dried fruit to fresh fruit."], "answer": 1, "time": 60, "explain": "The passage lists uses of the fruit, trunk, leaves, fibers and pits, then concludes that almost every part served a purpose.", "section": "Reading Comprehension"}, {"text": "Reading Comprehension: Read the passage, then answer the question.\n\nThe date palm has been grown in the Arabian Peninsula for thousands of years. Its fruit, rich in sugars and minerals, could be dried and stored for months, making it a vital food for travelers crossing the desert. Yet the tree offered far more than food. Its trunk was used as timber for roofs, its leaves were woven into mats and baskets, and its fibers were twisted into rope. Even the date pits were not wasted; they were ground and fed to animals. Because almost every part of the tree served a purpose, the date palm became a symbol of generosity and life in the region.\n\nAccording to the passage, dates were important for travelers because they:", "options": ["could be stored for a long time.", "were easy to grow while traveling.", "were used to make rope.", "were fed to camels."], "answer": 0, "time": 60, "explain": "The passage says dates could be dried and stored for months, making them vital for desert travelers.", "section": "Reading Comprehension"}, {"text": "Reading Comprehension: Read the passage, then answer the question.\n\nThe date palm has been grown in the Arabian Peninsula for thousands of years. Its fruit, rich in sugars and minerals, could be dried and stored for months, making it a vital food for travelers crossing the desert. Yet the tree offered far more than food. Its trunk was used as timber for roofs, its leaves were woven into mats and baskets, and its fibers were twisted into rope. Even the date pits were not wasted; they were ground and fed to animals. Because almost every part of the tree served a purpose, the date palm became a symbol of generosity and life in the region.\n\nThe word \"vital\" in the passage is closest in meaning to:", "options": ["rare", "sweet", "essential", "ancient"], "answer": 2, "time": 60, "explain": "A vital food for desert travelers is one they could not do without: essential.", "section": "Reading Comprehension"}, {"text": "Reading Comprehension: Read the passage, then answer the question.\n\nThe date palm has been grown in the Arabian Peninsula for thousands of years. Its fruit, rich in sugars and minerals, could be dried and stored for months, making it a vital food for travelers crossing the desert. Yet the tree offered far more than food. Its trunk was used as timber for roofs, its leaves were woven into mats and baskets, and its fibers were twisted into rope. Even the date pits were not wasted; they were ground and fed to animals. Because almost every part of the tree served a purpose, the date palm became a symbol of generosity and life in the region.\n\nIt can be inferred from the passage that the date palm became a symbol of generosity because:", "options": ["it was planted near every village.", "its fruit was given freely to strangers.", "it lives for hundreds of years.", "it provided many resources with little waste."], "answer": 3, "time": 60, "explain": "The final sentence links the symbol to the fact that almost every part of the tree was useful.", "section": "Reading Comprehension"}, {"text": "Reading Comprehension: Read the passage, then answer the question.\n\nScientists have long known that sleep helps the body recover, but research now shows that it also plays a key role in learning. During deep sleep, the brain replays information gathered during the day and moves it from short-term to long-term memory. In one study, students who slept after studying a list of words remembered significantly more of them the next day than students who stayed awake for the same number of hours. Researchers concluded that staying up all night to study may actually lower, rather than raise, a student's exam performance.\n\nThe main purpose of the passage is to:", "options": ["describe the stages of sleep.", "explain how sleep supports memory and learning.", "compare different study methods.", "argue that students need ten hours of sleep."], "answer": 1, "time": 60, "explain": "The passage focuses on sleep's role in learning and memory. It never lists sleep stages or a number of hours.", "section": "Reading Comprehension"}, {"text": "Reading Comprehension: Read the passage, then answer the question.\n\nScientists have long known that sleep helps the body recover, but research now shows that it also plays a key role in learning. During deep sleep, the brain replays information gathered during the day and moves it from short-term to long-term memory. In one study, students who slept after studying a list of words remembered significantly more of them the next day than students who stayed awake for the same number of hours. Researchers concluded that staying up all night to study may actually lower, rather than raise, a student's exam performance.\n\nAccording to the passage, during deep sleep the brain:", "options": ["stops processing information.", "forgets unimportant words.", "moves information into long-term memory.", "recovers physical energy only."], "answer": 2, "time": 60, "explain": "The passage states that the brain replays the day's information and moves it from short-term to long-term memory.", "section": "Reading Comprehension"}, {"text": "Reading Comprehension: Read the passage, then answer the question.\n\nScientists have long known that sleep helps the body recover, but research now shows that it also plays a key role in learning. During deep sleep, the brain replays information gathered during the day and moves it from short-term to long-term memory. In one study, students who slept after studying a list of words remembered significantly more of them the next day than students who stayed awake for the same number of hours. Researchers concluded that staying up all night to study may actually lower, rather than raise, a student's exam performance.\n\nThe author mentions the study of students and word lists mainly to:", "options": ["provide evidence that sleep improves memory.", "show that word lists are hard to learn.", "prove that students sleep too much.", "explain why exams are difficult."], "answer": 0, "time": 60, "explain": "The study's result (sleepers remembered more) supports the passage's claim that sleep helps learning.", "section": "Reading Comprehension"}, {"text": "Reading Comprehension: Read the passage, then answer the question.\n\nScientists have long known that sleep helps the body recover, but research now shows that it also plays a key role in learning. During deep sleep, the brain replays information gathered during the day and moves it from short-term to long-term memory. In one study, students who slept after studying a list of words remembered significantly more of them the next day than students who stayed awake for the same number of hours. Researchers concluded that staying up all night to study may actually lower, rather than raise, a student's exam performance.\n\nBased on the passage, the author would most likely advise a student the night before an exam to:", "options": ["study all night without stopping.", "avoid reviewing any material.", "review the material and then get enough sleep.", "sleep only after the exam is over."], "answer": 2, "time": 60, "explain": "The passage says sleep after studying improves memory and that staying up all night may lower performance.", "section": "Reading Comprehension"}];
+const L = "ABCDE";
+const $ = id => document.getElementById(id);
+let set = [], i = 0, answers = [], tick = null, left = 0, useTimer = true, student = "";
+
+function section(q){ return q.section || ""; }
+function start(list){
+  set = list; i = 0; answers = [];
+  $("start").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  show();
+}
+function show(){
+  const q = set[i];
+  $("count").textContent = `Question ${i+1} of ${set.length}`;
+  $("prog").style.width = (i / set.length * 100) + "%";
+  const s = section(q);
+  $("section").textContent = s; $("section").classList.toggle("hidden", !s);
+  $("qtext").textContent = q.text;
+  $("opts").innerHTML = "";
+  q.options.forEach((o, k) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="l">${L[k]}</span><span></span>`;
+    b.lastChild.textContent = o;
+    b.onclick = () => choose(k);
+    $("opts").appendChild(b);
+  });
+  $("fb").classList.add("hidden");
+  $("next").disabled = true;
+  $("next").textContent = i === set.length - 1 ? "See my results ›" : "Next ›";
+  clearInterval(tick);
+  if (useTimer){
+    left = q.time || 60; drawTimer();
+    tick = setInterval(() => { left--; drawTimer(); if (left <= 0){ clearInterval(tick); choose(-1); } }, 1000);
+  } else $("timer").textContent = "";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function drawTimer(){
+  $("timer").textContent = "⏱ " + left + "s";
+  $("timer").classList.toggle("low", left <= 10);
+}
+function choose(k){
+  clearInterval(tick);
+  const q = set[i], ok = k === q.answer;
+  answers[i] = k;
+  [...$("opts").children].forEach((b, n) => {
+    b.disabled = true;
+    if (n === q.answer) b.classList.add("ok");
+    else if (n === k) b.classList.add("bad");
+  });
+  const fb = $("fb");
+  fb.className = "fb " + (ok ? "ok" : "bad");
+  const head = k === -1 ? "⏰ Time's up!" : ok ? "✅ Correct!" : "❌ Not quite.";
+  fb.innerHTML = `<b>${head}</b> The answer is <b>${L[q.answer]}</b>.<br>`;
+  fb.appendChild(document.createTextNode(q.explain || ""));
+  $("next").disabled = false;
+}
+function finish(){
+  $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+  const right = set.filter((q, n) => answers[n] === q.answer).length;
+  const pct = Math.round(right / set.length * 100);
+  $("rname").textContent = (student ? student + " — " : "") + "Your result";
+  $("rscore").textContent = `${right} / ${set.length}  (${pct}%)`;
+  const by = {};
+  set.forEach((q, n) => { const s = section(q) || "Questions"; by[s] = by[s] || [0,0]; by[s][1]++; if (answers[n] === q.answer) by[s][0]++; });
+  $("rstats").innerHTML = "";
+  if (Object.keys(by).length > 1) Object.entries(by).forEach(([s,[a,b]]) => {
+    const d = document.createElement("div"); d.className = "stat";
+    d.innerHTML = `<b>${a}/${b}</b>`; d.appendChild(document.createTextNode(s)); $("rstats").appendChild(d);
+  });
+  const d = new Date(); const stamp = document.createElement("div"); stamp.className = "stat";
+  stamp.innerHTML = `<b>${d.toLocaleDateString()}</b>${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;
+  $("rstats").appendChild(stamp);
+  $("review").innerHTML = "";
+  set.forEach((q, n) => {
+    const a = answers[n], ok = a === q.answer;
+    const r = document.createElement("div"); r.className = "rev";
+    const t = document.createElement("p"); t.className = "q"; t.textContent = `${n+1}. ${q.text}`;
+    const s = document.createElement("div");
+    s.innerHTML = `<span class="tag ${ok?"ok":"bad"}">${ok?"✓ Correct":"✗ "+(a===-1?"No answer":"You chose "+L[a])}</span> · Answer: <b>${L[q.answer]}</b> `;
+    s.appendChild(document.createTextNode(q.options[q.answer]));
+    const e = document.createElement("small"); e.textContent = q.explain || "";
+    r.append(t, s, e); $("review").appendChild(r);
+  });
+  $("wrongOnly").disabled = right === set.length;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$("go").onclick = () => { student = $("name").value.trim(); useTimer = $("useTimer").checked; start(QUESTIONS); };
+$("next").onclick = () => { if (i < set.length - 1){ i++; show(); } else finish(); };
+$("again").onclick = () => start(QUESTIONS);
+$("wrongOnly").onclick = () => start(set.filter((q, n) => answers[n] !== q.answer));
+</script>
+</body>
+</html>
