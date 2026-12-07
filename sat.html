@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT Reading & Writing Practice</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--accent:#1d4ed8;--accent2:#6366f1;--ok:#1f9d55;--okbg:#e6f6ec;--bad:#d64545;--badbg:#fdecec;--line:#e3e7ef}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+header{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:18px}
+header h1{margin:0;font-size:1.55em}
+header p{margin:4px 0 0;opacity:.9;font-size:.9em}
+.card{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 4px 18px rgba(20,30,60,.07)}
+.hidden{display:none!important}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:1em;font-weight:600;padding:13px 24px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;font-size:1em;padding:12px 14px;border:2px solid var(--line);border-radius:12px;margin:8px 0 16px}
+label.chk{display:flex;gap:10px;align-items:center;margin-bottom:18px;color:var(--muted);font-size:.92em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-weight:600;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.timer{font-variant-numeric:tabular-nums;padding:4px 12px;border-radius:20px;background:var(--line);color:var(--ink)}
+.timer.low{background:var(--badbg);color:var(--bad)}
+.section{display:inline-block;background:color-mix(in srgb,var(--accent) 12%,#fff);color:var(--accent);font-weight:700;font-size:.78em;padding:4px 12px;border-radius:20px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.q{white-space:pre-wrap;font-size:1.05em;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 15px;font-size:1em;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.opt .l{flex:0 0 34px;height:34px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700}
+.opt.ok{border-color:var(--ok);background:var(--okbg)} .opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)} .opt.bad .l{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:.95em}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.nav{display:flex;justify-content:flex-end;margin-top:18px}
+.score{font-size:3.2em;font-weight:800;color:var(--accent);margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0}
+.stat{background:var(--bg);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:1.3em}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev .q{font-size:.92em;margin-bottom:6px}
+.rev small{display:block;color:var(--muted)}
+.tag{font-weight:700} .tag.ok{color:var(--ok)} .tag.bad{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:560px){body{font-size:17px}.card{padding:18px}}
+@media print{.btn,.row{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>SAT Reading & Writing Practice</h1><p>Vocabulary · Structure · Evidence · Grammar · Transitions · Notes</p></header>
+
+<section id="start" class="card">
+  <h2 style="margin-top:0">Ready to practise?</h2>
+  <p>27 questions · about 60 seconds each. Choose an answer to see if it's right and read the explanation.</p>
+  <label for="name"><b>Your name</b></label>
+  <input id="name" type="text" placeholder="Type your full name" autocomplete="name">
+  <label class="chk"><input id="useTimer" type="checkbox" checked> Use the 60-second timer for each question</label>
+  <button class="btn" id="go">Start</button>
+</section>
+
+<section id="quiz" class="card hidden">
+  <div class="top"><span id="count"></span><span id="timer" class="timer"></span></div>
+  <div class="bar"><div id="prog"></div></div>
+  <span id="section" class="section"></span>
+  <p id="qtext" class="q"></p>
+  <div id="opts" class="opts"></div>
+  <div id="fb" class="fb hidden"></div>
+  <div class="nav"><button class="btn" id="next" disabled>Next ›</button></div>
+</section>
+
+<section id="result" class="card hidden">
+  <h2 style="margin:0" id="rname"></h2>
+  <div class="score" id="rscore"></div>
+  <div class="grid" id="rstats"></div>
+  <div class="row">
+    <button class="btn" id="again">Try again</button>
+    <button class="btn ghost" id="wrongOnly">Practise my mistakes</button>
+    <button class="btn ghost" onclick="window.print()">Print / save as PDF</button>
+  </div>
+  <h3 style="margin-top:26px">Review</h3>
+  <div id="review"></div>
+</section>
+</div>
+
+<script>
+const QUESTIONS = [{"text": "The architect's design for the new library was praised for its ______: every element, from the reading rooms to the stairwells, served a clear purpose, and nothing was merely decorative.\n\nWhich choice completes the text with the most logical and precise word or phrase?", "options": ["extravagance", "economy", "ambiguity", "fragility"], "answer": 1, "time": 60, "explain": "\"Every element served a clear purpose\" and \"nothing was merely decorative\" describe economy (efficient use with no waste)."}, {"text": "Although early critics dismissed the novelist's experimental structure as a passing trend, later scholars argued that her techniques were ______, shaping the work of an entire generation of writers.\n\nWhich choice completes the text with the most logical and precise word or phrase?", "options": ["negligible", "derivative", "influential", "temporary"], "answer": 2, "time": 60, "explain": "\"Although\" signals a contrast with \"passing trend,\" and \"shaping the work of an entire generation\" defines influential."}, {"text": "Marine biologist Ana Ruiz found that the coral species did not simply tolerate warmer water; it ______ in it, growing nearly twice as fast as colonies kept at normal temperatures.\n\nWhich choice completes the text with the most logical and precise word or phrase?", "options": ["thrived", "hesitated", "dissolved", "persisted"], "answer": 0, "time": 60, "explain": "The coral did more than tolerate warm water; it grew twice as fast. \"Thrived\" means grew well. \"Persisted\" only means survived, which is too close to \"tolerate.\""}, {"text": "To check the spread of invasive plants along the riverbank, volunteers removed seedlings every spring before the plants could produce seeds.\n\nAs used in the text, what does the word \"check\" most nearly mean?", "options": ["examine", "verify", "mark", "restrain"], "answer": 3, "time": 60, "explain": "The volunteers remove seedlings to stop or limit the spread, so \"check\" means restrain, not examine."}, {"text": "Many people assume that deserts are lifeless. In fact, the Sonoran Desert supports more than 2,000 plant species, from towering saguaro cacti to tiny wildflowers that bloom only after rare rains. Some of these plants survive by storing water, while others avoid drought entirely by spending most of the year as seeds.\n\nWhich choice best describes the overall structure of the text?", "options": ["It presents a common belief and then offers evidence that challenges it.", "It describes a problem and then proposes a solution to it.", "It compares two deserts and concludes that one is more diverse.", "It traces the history of research on desert plants."], "answer": 0, "time": 60, "explain": "The text opens with an assumption (deserts are lifeless) and then uses \"In fact\" to give evidence against it."}, {"text": "The Wright brothers are famous for making the first powered airplane flight in 1903. Less well known is that they spent years studying birds. Wilbur noticed that buzzards twisted the tips of their wings to stay balanced, an observation that led directly to the brothers' system for controlling an aircraft's roll.\n\nWhich choice best describes the function of the sentence \"Less well known is that they spent years studying birds\" in the text as a whole?", "options": ["It questions whether the 1903 flight was truly the first powered flight.", "It summarizes the main conclusion of the text.", "It contrasts the brothers' interests with those of other inventors.", "It introduces a lesser-known part of the brothers' work that the rest of the text explains."], "answer": 3, "time": 60, "explain": "The sentence shifts from the famous fact to a lesser-known one, and the next sentence gives details about it."}, {"text": "Text 1\nSome economists argue that a four-day workweek must reduce productivity, because employees simply have fewer hours in which to complete their tasks.\n\nText 2\nIn a recent trial involving dozens of companies, most firms reported stable or improved output after switching to a four-day week. The researchers suggested that well-rested employees worked more efficiently during their remaining hours.\n\nBased on the texts, how would the researchers in Text 2 most likely respond to the economists in Text 1?", "options": ["By arguing that the number of hours worked is not the only factor that determines productivity", "By agreeing that fewer working hours always lead to lower output", "By claiming that the companies in the trial were too small to matter", "By recommending that employees work longer days to make up for lost time"], "answer": 0, "time": 60, "explain": "Text 2 found output stayed the same or rose with fewer hours and credits efficiency, which challenges the idea that hours alone determine productivity."}, {"text": "For decades, honeybees received most of the credit for pollinating crops. However, recent studies show that wild insects, including solitary bees, hoverflies, and beetles, pollinate many crops just as effectively, and farms near wildflower habitats often produce higher yields. These findings suggest that protecting wild insect populations may be as important to agriculture as managing honeybee hives.\n\nWhich choice best states the main idea of the text?", "options": ["Honeybees are no longer useful to farmers.", "Wild insects play a larger role in crop pollination than was once recognized.", "Hoverflies are the most effective pollinators of all insects.", "Farmers should replace wildflower habitats with more crops."], "answer": 1, "time": 60, "explain": "The text moves from \"honeybees got the credit\" to \"wild insects matter just as much.\" A overstates, C is not stated, and D contradicts the text."}, {"text": "In the eleventh century, the scholar Ibn al-Haytham rejected the popular idea that the eyes send out rays in order to see objects. Through careful experiments with light and dark rooms, he showed that vision happens when light reflects off objects and enters the eye. His insistence on testing ideas through experiment has led many historians to describe him as an early pioneer of the scientific method.\n\nWhich choice best states the main idea of the text?", "options": ["Ibn al-Haytham invented the first camera.", "Most scholars of the eleventh century agreed about how vision works.", "Ibn al-Haytham used experiments to explain vision, an approach that made him an early model for scientific research.", "Historians disagree about whether Ibn al-Haytham studied light."], "answer": 2, "time": 60, "explain": "C covers both parts of the text: his experiments on vision and why historians see him as a pioneer of the scientific method."}, {"text": "A student claims that octopuses are capable of solving problems.\n\nWhich finding, if true, would most directly support the student's claim?", "options": ["Octopuses have three hearts.", "Octopuses can change the color of their skin.", "Some octopus species live in very deep ocean water.", "In laboratory tests, octopuses learned to unscrew jar lids to reach food inside."], "answer": 3, "time": 60, "explain": "Only D shows an octopus working out how to reach a goal, which is problem-solving. The others are physical facts."}, {"text": "Researcher Leila Haddad hypothesized that students who read printed books remember plot details better than students who read the same books on screens.\n\nWhich finding, if true, would most directly support Haddad's hypothesis?", "options": ["Students said that reading on screens was more convenient.", "Students who read on paper and on screens spent the same amount of time reading.", "When tested on the order of events in a story, students who read printed copies scored higher than students who read on tablets.", "Most students in the study owned both printed books and tablets."], "answer": 2, "time": 60, "explain": "The hypothesis is about remembering plot details. C directly compares memory of story events between print and screen readers."}, {"text": "Average daily water use per person (liters)\nCity A: 180 in 2015, 150 in 2023\nCity B: 160 in 2015, 170 in 2023\nCity C: 200 in 2015, 140 in 2023\n\nAn urban planner claims that City C achieved the largest reduction in daily water use per person between 2015 and 2023.\n\nWhich choice best uses data from the table to support the planner's claim?", "options": ["City C had the highest water use of the three cities in 2015.", "City B's water use increased between 2015 and 2023.", "City A used 150 liters per person per day in 2023.", "City C's water use fell by 60 liters, compared with a 30-liter drop in City A and an increase in City B."], "answer": 3, "time": 60, "explain": "The claim is about the size of the reduction. Only D compares the change in all three cities (C: -60, A: -30, B: +10)."}, {"text": "Scientists studying a mountain lake noticed that a certain fish species had disappeared from the lake's shallow areas but was still common in deeper water. Over the same period, the temperature of the shallow water had risen by several degrees, while the deep water stayed cold. These observations suggest that ______\n\nWhich choice most logically completes the text?", "options": ["the fish species prefers or needs colder water.", "the fish species has disappeared from the lake entirely.", "the deep water contains less food than the shallow water.", "warmer water causes fish to grow faster."], "answer": 0, "time": 60, "explain": "The fish left only the area that warmed and stayed where it is cold, so it most likely prefers or needs cold water. B contradicts the text."}, {"text": "Historians once believed that an ancient trading city was abandoned suddenly after an earthquake. However, excavations have revealed that residents gradually removed valuable items over several decades and that new settlements nearby grew during the same period. This evidence suggests that ______\n\nWhich choice most logically completes the text?", "options": ["the earthquake never happened.", "the city's residents likely moved away over time rather than fleeing all at once.", "the nearby settlements were destroyed by the same earthquake.", "historians have stopped studying the city."], "answer": 1, "time": 60, "explain": "Gradual removal of valuables and growing nearby settlements point to a slow move, not a sudden escape. A goes too far: the text doesn't rule out an earthquake."}, {"text": "The Atacama Desert in Chile is one of the driest places on ______ some weather stations there have never recorded rainfall.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?", "options": ["Earth, some", "Earth some", "Earth, and, some", "Earth; some"], "answer": 3, "time": 60, "explain": "Both parts are independent clauses. A semicolon joins them correctly. A is a comma splice, B is a run-on, and C has an extra comma after \"and.\""}, {"text": "Before the invention of the printing press, books were copied by ______ a process that could take a single scribe several months.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?", "options": ["hand, a process", "hand. A process", "hand; a process", "hand a process"], "answer": 0, "time": 60, "explain": "\"A process that could take...\" is not a complete sentence; it renames the copying. A comma attaches it. B and C would leave it as a fragment."}, {"text": "The museum's newest exhibit features three rare ______ a tenth-century astrolabe, a hand-drawn map of the Red Sea, and a set of glass weights.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?", "options": ["objects; a", "objects: a", "objects, which a", "objects a"], "answer": 1, "time": 60, "explain": "A colon after a complete clause introduces a list that explains it. A semicolon must join two independent clauses, which the list is not."}, {"text": "Novelist Naguib Mahfouz, who won the Nobel Prize in Literature in ______ is best known for his Cairo Trilogy.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?", "options": ["1988,", "1988", "1988;", "1988—"], "answer": 0, "time": 60, "explain": "The clause \"who won... in 1988\" opens with a comma, so it must close with a comma before the main verb \"is.\""}, {"text": "The collection of letters written by the explorer during her travels ______ now on display at the national library.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?", "options": ["are", "were", "is", "have been"], "answer": 2, "time": 60, "explain": "The subject is \"collection\" (singular), not \"letters\" or \"travels,\" and \"now\" calls for present tense: is."}, {"text": "When the volunteers finished planting the trees along the highway, ______ celebrated with a picnic in a nearby park.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?", "options": ["it", "one", "they", "he or she"], "answer": 2, "time": 60, "explain": "The pronoun refers to \"volunteers,\" a plural noun, so it must be \"they.\""}, {"text": "By the time the rescue team reached the stranded hikers last night, the storm ______\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?", "options": ["has passed.", "passes.", "will pass.", "had passed."], "answer": 3, "time": 60, "explain": "The storm ended before another past action (the team reached the hikers), so the past perfect \"had passed\" is needed."}, {"text": "Solar panels produce no emissions while generating electricity. ______ manufacturing the panels requires energy and raw materials, so the panels are not entirely free of environmental impact.\n\nWhich choice completes the text with the most logical transition?", "options": ["However,", "Therefore,", "Similarly,", "For example,"], "answer": 0, "time": 60, "explain": "The second sentence qualifies the first (no emissions vs. some impact), so a contrast word is needed."}, {"text": "The city added protected bike lanes to its busiest streets in 2019. ______ the number of residents commuting by bicycle had nearly doubled by 2022.\n\nWhich choice completes the text with the most logical transition?", "options": ["Nevertheless,", "Instead,", "Subsequently,", "In contrast,"], "answer": 2, "time": 60, "explain": "The second event follows the first in time (2019 then 2022), so \"Subsequently\" (afterward) fits. Nothing is being contrasted."}, {"text": "Camels are well suited to desert life. Their wide, padded feet keep them from sinking into sand. ______ their long eyelashes protect their eyes from blowing dust.\n\nWhich choice completes the text with the most logical transition?", "options": ["Regardless,", "Conversely,", "Thus,", "Additionally,"], "answer": 3, "time": 60, "explain": "The sentence adds a second example of how camels are suited to the desert, so \"Additionally\" fits."}, {"text": "While researching a topic, a student has taken the following notes:\n• The Great Green Wall is an African initiative to restore degraded land across the Sahel region.\n• It was launched in 2007.\n• Its goal is to restore 100 million hectares of land by 2030.\n• More than 20 countries are involved.\n\nThe student wants to emphasize the scale of the project's goal. Which choice most effectively uses relevant information from the notes to accomplish this goal?", "options": ["The Great Green Wall was launched in 2007.", "More than 20 countries are involved in an African initiative called the Great Green Wall.", "The Great Green Wall aims to restore an enormous 100 million hectares of degraded land across the Sahel by 2030.", "The Sahel region contains degraded land."], "answer": 2, "time": 60, "explain": "The goal is the scale of the project's goal. Only C states the goal itself (100 million hectares by 2030)."}, {"text": "While researching a topic, a student has taken the following notes:\n• Hayat and Omar each studied how colored light affects plant growth.\n• Hayat used blue light; her plants grew short and thick.\n• Omar used red light; his plants grew tall and thin.\n\nThe student wants to contrast the results of the two studies. Which choice most effectively uses relevant information from the notes to accomplish this goal?", "options": ["Hayat and Omar both studied plant growth under colored light.", "While Hayat's plants grew short and thick under blue light, Omar's plants grew tall and thin under red light.", "Omar used red light in his study of plant growth.", "Plants can be grown under different colors of light."], "answer": 1, "time": 60, "explain": "Only B gives both results and uses \"While\" to contrast them. A shows a similarity, not a contrast."}, {"text": "While researching a topic, a student has taken the following notes:\n• Zaha Hadid was an Iraqi-British architect.\n• In 2004, she became the first woman to win the Pritzker Architecture Prize.\n• Her designs include the Guangzhou Opera House and the London Aquatics Centre.\n\nThe student wants to introduce Zaha Hadid to an audience unfamiliar with her. Which choice most effectively uses relevant information from the notes to accomplish this goal?", "options": ["The Guangzhou Opera House and the London Aquatics Centre are famous buildings.", "In 2004, the Pritzker Architecture Prize was awarded.", "Zaha Hadid designed buildings.", "Zaha Hadid, an Iraqi-British architect, became the first woman to win the Pritzker Architecture Prize in 2004."], "answer": 3, "time": 60, "explain": "An introduction should say who she is and why she matters. D does both; C is too vague, and A and B don't introduce her."}];
+const L = "ABCDE";
+const $ = id => document.getElementById(id);
+let set = [], i = 0, answers = [], tick = null, left = 0, useTimer = true, student = "";
+
+function section(q){ return q.section || ""; }
+function start(list){
+  set = list; i = 0; answers = [];
+  $("start").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  show();
+}
+function show(){
+  const q = set[i];
+  $("count").textContent = `Question ${i+1} of ${set.length}`;
+  $("prog").style.width = (i / set.length * 100) + "%";
+  const s = section(q);
+  $("section").textContent = s; $("section").classList.toggle("hidden", !s);
+  $("qtext").textContent = q.text;
+  $("opts").innerHTML = "";
+  q.options.forEach((o, k) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="l">${L[k]}</span><span></span>`;
+    b.lastChild.textContent = o;
+    b.onclick = () => choose(k);
+    $("opts").appendChild(b);
+  });
+  $("fb").classList.add("hidden");
+  $("next").disabled = true;
+  $("next").textContent = i === set.length - 1 ? "See my results ›" : "Next ›";
+  clearInterval(tick);
+  if (useTimer){
+    left = q.time || 60; drawTimer();
+    tick = setInterval(() => { left--; drawTimer(); if (left <= 0){ clearInterval(tick); choose(-1); } }, 1000);
+  } else $("timer").textContent = "";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function drawTimer(){
+  $("timer").textContent = "⏱ " + left + "s";
+  $("timer").classList.toggle("low", left <= 10);
+}
+function choose(k){
+  clearInterval(tick);
+  const q = set[i], ok = k === q.answer;
+  answers[i] = k;
+  [...$("opts").children].forEach((b, n) => {
+    b.disabled = true;
+    if (n === q.answer) b.classList.add("ok");
+    else if (n === k) b.classList.add("bad");
+  });
+  const fb = $("fb");
+  fb.className = "fb " + (ok ? "ok" : "bad");
+  const head = k === -1 ? "⏰ Time's up!" : ok ? "✅ Correct!" : "❌ Not quite.";
+  fb.innerHTML = `<b>${head}</b> The answer is <b>${L[q.answer]}</b>.<br>`;
+  fb.appendChild(document.createTextNode(q.explain || ""));
+  $("next").disabled = false;
+}
+function finish(){
+  $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+  const right = set.filter((q, n) => answers[n] === q.answer).length;
+  const pct = Math.round(right / set.length * 100);
+  $("rname").textContent = (student ? student + " — " : "") + "Your result";
+  $("rscore").textContent = `${right} / ${set.length}  (${pct}%)`;
+  const by = {};
+  set.forEach((q, n) => { const s = section(q) || "Questions"; by[s] = by[s] || [0,0]; by[s][1]++; if (answers[n] === q.answer) by[s][0]++; });
+  $("rstats").innerHTML = "";
+  if (Object.keys(by).length > 1) Object.entries(by).forEach(([s,[a,b]]) => {
+    const d = document.createElement("div"); d.className = "stat";
+    d.innerHTML = `<b>${a}/${b}</b>`; d.appendChild(document.createTextNode(s)); $("rstats").appendChild(d);
+  });
+  const d = new Date(); const stamp = document.createElement("div"); stamp.className = "stat";
+  stamp.innerHTML = `<b>${d.toLocaleDateString()}</b>${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;
+  $("rstats").appendChild(stamp);
+  $("review").innerHTML = "";
+  set.forEach((q, n) => {
+    const a = answers[n], ok = a === q.answer;
+    const r = document.createElement("div"); r.className = "rev";
+    const t = document.createElement("p"); t.className = "q"; t.textContent = `${n+1}. ${q.text}`;
+    const s = document.createElement("div");
+    s.innerHTML = `<span class="tag ${ok?"ok":"bad"}">${ok?"✓ Correct":"✗ "+(a===-1?"No answer":"You chose "+L[a])}</span> · Answer: <b>${L[q.answer]}</b> `;
+    s.appendChild(document.createTextNode(q.options[q.answer]));
+    const e = document.createElement("small"); e.textContent = q.explain || "";
+    r.append(t, s, e); $("review").appendChild(r);
+  });
+  $("wrongOnly").disabled = right === set.length;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$("go").onclick = () => { student = $("name").value.trim(); useTimer = $("useTimer").checked; start(QUESTIONS); };
+$("next").onclick = () => { if (i < set.length - 1){ i++; show(); } else finish(); };
+$("again").onclick = () => start(QUESTIONS);
+$("wrongOnly").onclick = () => start(set.filter((q, n) => answers[n] !== q.answer));
+</script>
+</body>
+</html>
